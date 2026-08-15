@@ -1,0 +1,241 @@
+/* ==================================================================
+   Page frame: the sky, the shell, the top bar, and the responsive
+   two-column dashboard grid.
+================================================================== */
+
+.stage {
+  min-height: 100%;
+  padding: clamp(14px, 3vw, 34px);
+  background-color: var(--sky-1);
+  background-image:
+    radial-gradient(85% 55% at 50% 115%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    radial-gradient(125% 100% at 50% -14%, var(--sky-2), var(--sky-1) 72%);
+  background-attachment: fixed;
+  /* the sky crossfades between palettes rather than cutting */
+  transition: background-color 2.4s linear;
+}
+
+.shell {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.4vw, 24px);
+}
+
+/* ---------------- top bar ---------------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px clamp(14px, 2vw, 20px);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-text strong {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.brand-text em {
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.topbar-clock {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 6px;
+}
+
+.topbar-time {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.topbar-time em {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+}
+
+.topbar-zone {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------------- dashboard grid ---------------- */
+
+.dash {
+  display: grid;
+  gap: clamp(14px, 2.2vw, 24px);
+  grid-template-columns: 1fr;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .dash {
+    grid-template-columns: minmax(320px, 27rem) minmax(0, 1fr);
+  }
+
+  /* the hero holds the left rail and stays put while the panels scroll */
+  .hero {
+    grid-row: span 2;
+    position: sticky;
+    top: clamp(14px, 3vw, 34px);
+  }
+}
+
+/* focus mode: one clock, centred, nothing else */
+.stage.is-focus .dash {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.stage.is-focus .hero {
+  position: static;
+  width: min(640px, 100%);
+  padding: clamp(26px, 5vw, 52px);
+}
+
+/* ---------------- panels ---------------- */
+
+.plate,
+.panel {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: 0 40px 90px -50px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(16px, 2.4vw, 24px);
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.panel-title .icon {
+  color: var(--accent);
+}
+
+.panel-sub {
+  margin-top: 3px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+
+.panel-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 4px 8px 10px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    border-radius: var(--radius-lg);
+  }
+
+  .topbar-clock {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 4px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .brand {
+    margin-right: 0;
+  }
+
+  .topbar-actions {
+    margin-left: auto;
+  }
+}

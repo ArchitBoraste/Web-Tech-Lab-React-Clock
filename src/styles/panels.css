@@ -1,0 +1,529 @@
+/* ==================================================================
+   World-clock cards, the zone search, the controls drawer, the alarm
+   panel, and the ringing overlay.
+================================================================== */
+
+/* ---------------- world clock grid ---------------- */
+
+.grid {
+  display: grid;
+  gap: 12px;
+}
+
+.grid-grid {
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+}
+
+.grid-list {
+  grid-template-columns: 1fr;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--hairline-strong);
+  transform: translateY(-2px);
+}
+
+.card.layout-grid {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* daylight in that city, read off the card itself */
+.card.phase-day { background-image: linear-gradient(180deg, rgba(255, 214, 150, 0.12), rgba(255, 255, 255, 0.02)); }
+.card.phase-dawn { background-image: linear-gradient(180deg, rgba(255, 168, 138, 0.12), rgba(255, 255, 255, 0.02)); }
+.card.phase-dusk { background-image: linear-gradient(180deg, rgba(255, 137, 92, 0.1), rgba(255, 255, 255, 0.02)); }
+.card.phase-night { background-image: linear-gradient(180deg, rgba(120, 140, 255, 0.1), rgba(255, 255, 255, 0.02)); }
+
+.card.is-home {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-title {
+  min-width: 0;
+}
+
+.card-title h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-sub {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+
+.card:hover .card-actions,
+.card:focus-within .card-actions {
+  opacity: 1;
+}
+
+.phase-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--ink-soft);
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.card-delta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* readout and mini dial share a row: whichever the clock-face control
+   leaves visible simply takes the space */
+.card-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 66px;
+}
+
+.card-dial {
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+}
+
+@media (min-width: 720px) {
+  .card.layout-list {
+    padding: 16px 20px;
+  }
+}
+
+/* ---------------- zone picker ---------------- */
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.picker-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-faint);
+}
+
+.picker-search input {
+  flex: 1;
+}
+
+.picker-list {
+  max-height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.picker-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.picker-row:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--hairline);
+}
+
+.picker-row:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.picker-city {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.picker-country {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.picker-time {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.picker-time em {
+  margin-left: 3px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-style: normal;
+  color: var(--ink-faint);
+}
+
+.picker-delta {
+  min-width: 68px;
+  text-align: right;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.picker-empty {
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+/* ---------------- controls drawer ---------------- */
+
+.controls-grid {
+  display: grid;
+  gap: clamp(14px, 2vw, 26px);
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+.controls-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.controls-group .group-title {
+  margin-bottom: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.controls-footer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+/* ---------------- alarms ---------------- */
+
+.alarm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.alarm-form-row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.alarm-form-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.day-picker {
+  display: flex;
+  gap: 4px;
+}
+
+.day {
+  width: 30px;
+  height: 30px;
+  font-size: 11px;
+  color: var(--ink-faint);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.day:hover {
+  color: var(--ink);
+  border-color: var(--hairline-strong);
+}
+
+.day.is-on {
+  color: var(--sky-1);
+  background: var(--accent);
+  border-color: transparent;
+  font-weight: 500;
+}
+
+.sound-row {
+  display: flex;
+  gap: 8px;
+}
+
+.sound-row select {
+  flex: 1;
+}
+
+.alarm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alarm {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.alarm.is-off {
+  opacity: 0.5;
+}
+
+.alarm-time {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.alarm-digits {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.alarm-meridiem {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+}
+
+.alarm-meta {
+  min-width: 0;
+}
+
+.alarm-label {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.alarm-sub {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.alarm-next {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.alarm.is-off .alarm-next {
+  color: var(--ink-faint);
+}
+
+.alarm-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 620px) {
+  .alarm {
+    grid-template-columns: auto 1fr;
+    row-gap: 8px;
+  }
+
+  .alarm-next {
+    grid-column: 1;
+  }
+
+  .alarm-actions {
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+}
+
+/* ---------------- ringing overlay ---------------- */
+
+.ring-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(4, 6, 16, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade-in 0.2s ease;
+}
+
+.ring-card {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 30px 26px;
+  text-align: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)), var(--sky-2);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9);
+}
+
+.ring-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 50%;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.ring-time {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-time em {
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+}
+
+.ring-label {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.ring-zone,
+.ring-more,
+.ring-hint {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.ring-actions {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+  50% { box-shadow: 0 0 0 14px transparent; }
+}
